@@ -105,21 +105,26 @@
                          "value":"city"
                         }, 
                         {
+                         "name":"side",
+                         "type":"string",
+                         "value":"bottom"
+                        }, 
+                        {
                          "name":"targetX",
                          "type":"int",
-                         "value":23
+                         "value":48
                         }, 
                         {
                          "name":"targetY",
                          "type":"int",
-                         "value":16
+                         "value":10
                         }],
                  "rotation":0,
                  "type":"door",
                  "visible":true,
                  "width":32,
                  "x":96,
-                 "y":190
+                 "y":189
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -140,7 +145,7 @@
         }, 
         {
          "columns":8,
-         "firstgid":16,
+         "firstgid":80,
          "image":"house_intern.png",
          "imageheight":32,
          "imagewidth":256,

@@ -5,14 +5,14 @@ export const ITEMS = {
   focaccia: { 
     name: "Focaccia", 
     type: "food",  
-    stats: {satiety: 30, happiness: 5, energy: 20}, 
+    stats: {satiety: 20, happiness: -10, energy: 10}, 
     gluten: true,
     text: "Buono, ma mi fara' molto male..."
     },
   gfBread: { 
     name: "Pane senza glutine", 
     type: "food", 
-    stats: {satiety: 25, happiness: 10, energy: 20}, 
+    stats: {satiety: 25, happiness: 10, energy: 10}, 
     gluten: false,
     text: "Crock... Crock...",
     },
@@ -23,6 +23,18 @@ export const ITEMS = {
     effect: "drunk",
     text: "Ahh bella fresca!",
     },
+  cola: { 
+    name: "Coca-cola", 
+    type: "drink", 
+    stats: {energy: 5}, 
+    text: "Buona!",
+  },
+  burger: { 
+    name: "Burger", 
+    type: "food", 
+    stats: {satiety: 25, happiness: 5, energy: 10},
+    text: "Buono!",
+  },
   camera: {
     name: "Camera",
     type: "gadget",
@@ -38,6 +50,11 @@ export const ITEMS = {
     name: "22° Halo",
     type: "gadget",
     text: "Bobby 6 1 mito!"
+  },
+  phone: {
+    name: "Phone",
+    type: "gadget",
+    text: "Speriamo risponda..."
   },
 };
 

@@ -55,7 +55,7 @@ export const DIALOGS = {
     mina: {
         text: "Ma sei un gattino pelosone?!?",
         choices: [
-            { label: "Coccola.", action: "stats", stats: {energy: 30, happiness: 20}, reply: "Purrrr..."},
+            { label: "Coccola.", action: "stats", stats: {happiness: 20}, reply: "Purrrr..."},
             { label: "Mina si arrabbia.", action: "stats", stats: {energy: -10, happiness: -10}, reply: "Ahia! Graffio!"},
         ]
     },
@@ -65,7 +65,7 @@ export const DIALOGS = {
             { label: "Jazz", action: "music", genre: "jazz", reply: "Smooth..." },
             { label: "Pop", action: "music", genre: "pop", reply: "Si balla!" },
             { label: "Bass", action: "music", genre: "bass", reply: "MO E DO!!" },
-            { label: "Classica", action: "music", genre: "classica", reply: "Brividi." },
+            // { label: "Classica", action: "music", genre: "classica", reply: "Brividi." },
             { label: "Ambient", action: "music", genre: "ambient", reply: "Brividi." },
             { label: "Basta musica", action: "stopMusic", reply: null },
             { label: "Niente", action: null, reply: "Forse coccolo Mina..." },
@@ -129,8 +129,84 @@ export const DIALOGS = {
     gym: {
         text: "Mi alleno?",
         choices: [
-            { label: "Sala pesi", action: "stats", stats: {energy: -10, satiety: -10}, reply: "Minchia, che fatica!" },
-            { label: "Yoga", action: "stats", stats: {energy: -5, happiness: 10}, reply: "Mi sento rigenerata." }
+            { label: "Sala pesi.", action: "stats", stats: {energy: -10, satiety: -10, happiness: 15}, reply: "Minchia, che fatica!" },
+            { label: "Yoga.", action: "stats", stats: {energy: -5, happiness: 10}, reply: "Mi sento rigenerata." }
         ],
-    }
+    }, 
+    fisherman: {
+        text: "Pesce frescooo, allievi fresci, polpo frescooo! Meenn wagnu, meeen.",
+        choices: [
+            { label: "Polpo.", action: "stats", stats: {energy: 10, satiety: 10}, reply: "Awaand!"},
+            { label: "Allievi.", action: "stats", stats: {energy: 10, satiety: 10}, reply: "Questi con una birra bella fresca..."},
+            { label: "Niente.", action: null, reply: "E c va acchiann?!"},
+        ],
+    },
+    chiri: {
+        text: "Signorina, c cos ue?",
+        choices: [
+            { label: "Peroni.", action: "use", reply: "Awaand!", item: "peroni"},
+            { label: "Coca-cola.", action: "use", reply: "E la birr, nud?!", item: "cola"},
+            { label: "Niente.", action: null, reply: "E la birr, nud?!"},
+        ],
+    },
+    rastaman: { text: "Raaastafaraaai!" },
+    marcoA: {
+        text: "Amo, ho comprato un nuovo gioco clamoroso e la protagonista sei tu. Ci vuoi giocare?",
+        choices: [
+            { label: "Moh! Vediamo", action: "playGame", stats: {energy: -5, happiness: 10} },
+            { label: "No, grazie amo. Alla prossima magari.", action: null, reply: "Okok, no problem." }
+        ],
+        music: "marcoA"
+    },
+    lucaB: {
+        text: "Eh noo... non riesco ad esprimermi, perche' ieri ho fumato una canna dopo 7 MESI, e il mio fisico non risponde ormai da 24h. Sono morto...collassato qua sul divano. Non riesco a pensare, a ragionare... Non riesco a fare niente.",
+        choices: [
+            { label: "Ok amo, riposati.", action: null }
+        ],
+        music: "lucaB"
+    },
+    ianus: {
+        text: "Oggi solo belle vibes, okk okkk!",
+        choices: [
+            { label: "Birra.", action: "use", reply: "Dai, dai goood mood!", item: "peroni"},
+            { label: "Gin-tonic.", action: "use", reply: "All you need is a gin tonic!", item: "peroni"},
+            { label: "Wine.", action: "use", reply: "Ahh wine expert, ;)", item: "peroni"},
+            { label: "Coca-cola.", action: "use", reply: "Per darti un po' di carica.", item: "cola"},
+            { label: "Niente.", action: null, reply: "Ripassa quando vuoi delle gooood vibez."},
+        ],
+        music: "house"
+    },
+    okey: {
+        text: "Ti va uno smash?",
+        choices: [
+            { label: "Smash Burger.", action: "use", reply: "Ottima scelta!", item: "burger"},
+            { label: "Smash Burger (Takeaway).", action: "give", reply: "(Smash Burger -> Zaino)!", item: "burger"},
+            { label: "Doublesmash Burger.", action: "use", reply: "Ottima scelta!!", item: "burger"},
+            { label: "XXL Smash Burger.", action: "use", reply: "Ottima scelta!!!", item: "burger"},
+            { label: "Doublesmashed Smash Burger.", action: "use", reply: "Ottima scelta!!!!", item: "burger"},
+            { label: "Doublesburger Burgersmash.", action: "use", reply: "Ottima scelta!!!!", item: "burger"},
+            { label: "Smashsmashasamshs Burger.", action: "use", reply: "Ottima scelta!!!!!", item: "burger"},
+            { label: "Triplosmashed smashato Burger.", action: "use", reply: "Ottima scelta!!!!!!", item: "burger"},
+            { label: "Sbombasmashed Sbombaburger.", action: "use", reply: "Ottima scelta!!!!!!!", item: "burger"},
+            { label: "Niente.", action: null, reply: "Okey, okey, okey."},
+        ],
+        music: "house"
+    },
+    cristiano: {text: "Amo e che cosa e' la valle d'Itria? ..... Los Angeles.",},
+    thrift: {
+        text: "Ciao, ti vuoi provare un nuovo abbinamento o vestito?",
+        choices: [
+            { label: "Gonna e maglietta bianca.", action: "changeOutfit", outfit: 0, reply: "Stai da dio!"},
+            { label: "Jeans e felpa nera.", action: "changeOutfit", outfit: 1, reply: "Molto comodo, no?"},
+            { label: "Niente.", action: null, reply: "Ripassa quando vuoi."},
+        ],
+    },
+    cicci: {
+        text: "Hai lasciato il tuo telefono da me! Ti stavo cercando da ore! Mocca a te!",
+        choices: [
+            { label: "Oh mio dio! Scusamii!", action: "give", item: "phone", reply: "Come devo fare con te?!" },
+        ],
+        ifHas: "phone",
+        ifHasText: "Ma lo sai usare almeno...?",
+    },
 };

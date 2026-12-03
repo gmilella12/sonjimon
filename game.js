@@ -9,6 +9,7 @@ import { playMusic, stopMusic, nowPlaying } from "./music.js";
 import { PHOTOS } from "./photos.js";
 import { MOVIES } from "./cinema.js";
 import { SHOWS } from "./theater.js";
+import * as minig from "./minigame.js";
 
 const canvas = document.getElementById("screen");
 const ctx = canvas.getContext("2d");
@@ -29,7 +30,8 @@ const sonji = {
   facing: "down",
   inventory: [], // list of ITEMS in the menu
   effects: [], // each effect has a name and duration
-  map: "city", // map location
+  map: "house", // map location, starting point: her house
+  outfit: 0, // each number represents the set of 4 rows of the outfits
 };
 const DECAY = {
   satiety: 0.1,
@@ -67,6 +69,8 @@ let moving = false;
 const stepDuration = 0.25;
 let travelling = null; // null = not travelling; { until } = on the way
 let ballThrow = null; // throwing ball to camilla set it to ballThrow = { start: now, dog: , dir: "down" }
+let minigame = null; // when playing the minigame, set it to minigame = startCatch();
+let changingClothes = null; // when she selects new clothes, short fade to black;
 
 const ACTIONS = {
   give: (s, choice) => {s.inventory.push(choice.item);}, // pushing items in the inventory
@@ -103,12 +107,18 @@ const ACTIONS = {
       dog: world.objects.find(o => o.dialog === "camilla"),
     };
   },
+  playGame: (s, choice) => { minigame = minig.startCatch(canvas.width, canvas.height); },
+  changeOutfit: (s, choice) => {
+    if (choice.outfit === s.outfit) openDialog("Ma lo indossi gia'!");
+    else {s.outfit = choice.outfit; changingClothes = { until: Date.now() + 500 }}
+  }
 };
 
 // --- interaction
 let dialog = null;
 let bagMenu = null; // null = closed; { selected: 0 } = open
 let hungerWarned = false; // when true, opens the dialog
+let happinessWarned = false; // when true, opens the dialog
 
 // --- text box
 const FONT = "12px monospace"; // text font size
@@ -225,6 +235,8 @@ function update(dt) {
 
   // end the car trip when the 2 seconds are over
   if (travelling && Date.now() >= travelling.until) travelling = null;
+  // end the short fade to black when 1 second is over when changing
+  if (changingClothes && Date.now() >= changingClothes.until) changingClothes = null;
 
   if (sonji.state === "sleep"){
     ACTIONS.stopMusic();
@@ -237,15 +249,36 @@ function update(dt) {
       openDialog("Ho super fame!! Devo mangiare qualcosa.");
       hungerWarned = true; // the warning appears only once 
     }
-    if (sonji.satiety > 0) {hungerWarned = false}; 
-
-    if (world.currentMap === 'house') sonji.socialBattery = utils.clamp( sonji.socialBattery + 0.5);
+    if (sonji.happiness <= 0 && happinessWarned !== true && dialog === null) {
+      if (sonji.inventory.find( item => item === "phone")) openDialog("Sono tristissima... Devo chiamare Gabri...");
+      else openDialog("Sono tristissima... Vorrei chiamare Gabri ma non ho un telefono. Dove lo posso trovare...?")
+      happinessWarned = true; 
+    }
+    if (sonji.satiety > 0) {hungerWarned = false};
+    if (sonji.happiness > 0) {happinessWarned = false}; 
+    
+    if (world.currentMap === 'house') sonji.socialBattery = utils.clamp( sonji.socialBattery + 0.1);
 
     for (const key in DECAY){
       sonji[key] = utils.clamp(sonji[key] - (DECAY[key] * dt));
     }
+
+    // minigame
+    if (minigame){
+      minig.updateCatch(minigame, dt, input)
+      if (input.bagPressed) {
+        minigame = null;
+        input.bagPressed = false;
+      }
+    }
+
     // grid movement
-    if (!moving && dialog === null && bagMenu === null && openView === null && showView == null && travelling === null){
+    if (
+      !moving && dialog === null && bagMenu === null && 
+      openView === null && showView == null && 
+      travelling === null && minigame === null && 
+      changingClothes === null
+    ){
       if (input.up || input.down || input.left || input.right){
         targetX = sonji.tileX;
         targetY = sonji.tileY;
@@ -287,8 +320,9 @@ function update(dt) {
       // she moves slower
       const stonedFactor = fx.hasEffect(sonji, "stoned") ? 0.5 : 1;
       const hungryFactor = sonji.satiety <= 0 ? 0.7 : 1; // she moves slower when she is hungry
+      const happyFactor = sonji.happiness <= 0 ? 0.7 : 1; // she moves slower when she is unhappy
 
-      progress += dt / stepDuration * (0.60 + 0.40 * sonji.energy / 100) * stonedFactor * hungryFactor;
+      progress += dt / stepDuration * (0.60 + 0.40 * sonji.energy / 100) * stonedFactor * hungryFactor * happyFactor;
       if (progress >= 1){
         sonji.tileX = targetX;
         sonji.tileY = targetY;
@@ -303,10 +337,10 @@ function update(dt) {
           sonji.tileY = door.targetY;
         }
 
-        // is where she is a zone? 
+        // is she in a zone? 
         const zone = world.zoneAt(sonji.tileX, sonji.tileY) ?? null;
         if (zone !== rememberedZone){
-          if (zone) { playMusic(zone.music); }
+          if (zone && zone.music) { playMusic(zone.music); }
           else{ stopMusic(); }
           rememberedZone = zone; // flagging the zone when she enters, so the game remembers if she steps onto a different area
         }
@@ -327,8 +361,14 @@ function update(dt) {
     } // first number slowness, second is strength
 
     // interaction 
-    if (input.aPressed && !moving && bagMenu === null && openView === null && showView === null && travelling === null){
-      if (dialog === null){ // text box NOT open; open and add text
+    if (
+      input.aPressed && !moving && 
+      bagMenu === null && openView === null && 
+      showView === null && travelling === null && 
+      minigame === null && changingClothes === null
+    ){
+      if (dialog === null){ 
+        // text box NOT open; open and add text
         // which tile in front?
         const facingTileX = sonji.tileX + utils.FACINGDIRS[sonji.facing].x;
         const facingTileY = sonji.tileY + utils.FACINGDIRS[sonji.facing].y;
@@ -357,6 +397,7 @@ function update(dt) {
               if (object?.kind === "npc") sonji.socialBattery = utils.clamp( sonji.socialBattery - 5);
             }
             else{
+              if (entry.music) playMusic(entry.music, false);
               openDialog(entry.text, entry.choices ?? []); 
               if (object?.kind === "npc") sonji.socialBattery = utils.clamp( sonji.socialBattery - 10);
             };
@@ -375,6 +416,7 @@ function update(dt) {
               openDialog(choice.reply); // show the reply, with no further choices
             } else{
               closeDialog();
+              if ( rememberedZone === null && nowPlaying() !== "voiceMessages") stopMusic();
             }
           }
         }
@@ -385,7 +427,10 @@ function update(dt) {
               dialog.choosing = true; // set the choice menu
               dialog.page--; // go back one page, so the question stays visible
             }
-            else{ closeDialog() } // no choices: close as before
+            else{ 
+              closeDialog(); 
+              if ( rememberedZone === null && nowPlaying() !== "voiceMessages") stopMusic(); 
+            } // no choices: close as before
             }
         }
       }
@@ -421,7 +466,9 @@ function update(dt) {
     if (input.bagPressed && openView === null && showView === null){
       if (bagMenu) { // open
         bagMenu = null; // close it next
-      } else if (dialog === null && !moving && travelling === null){ // check if it's empty, otherwise initialize it
+      } else if (
+        dialog === null && !moving && travelling === null && changingClothes === null
+      ){ // check if it's empty, otherwise initialize it
         if (sonji.inventory.length === 0) openDialog("Lo zaino e' vuoto.");
         else bagMenu = { selected: 0 };
       }    
@@ -447,6 +494,15 @@ function update(dt) {
             playMusic("halo");
             openDialog(item.text);
           }
+        }
+        else if (itemId === "phone"){ // phone calling
+          bagMenu = null;
+          playMusic("phoneCall", false);
+          openDialog("Gabri?", [], () => {
+            console.log("call closed → playing voice");
+            playMusic("voiceMessages", false);
+          });
+          sonji.happiness = utils.clamp(sonji.happiness + 40);
         }
         else{
           useItem(sonji, itemId);
@@ -574,9 +630,10 @@ function draw() {
         SPRITE_W, NPC_H
       );
     } else {
-      // no sprite yet: placeholder square
-      ctx.fillStyle = "#8b4513";
-      ctx.fillRect(ox, oy, o.tileW * TILE, o.tileH * TILE);
+      // no sprite yet: placeholder square, like for doors
+      ctx.fillStyle = "#151211";
+      const doorY = o.side === "bottom" ? oy + TILE - 8 : oy;   // default: top
+      ctx.fillRect(ox, doorY, o.tileW * TILE, 8);
     }
   }
 
@@ -590,7 +647,9 @@ function draw() {
 
   ctx.drawImage(
     sonjiImg,
-    frame * SPRITE_W, ROW[sonji.facing] * SPRITE_H, SPRITE_W, SPRITE_H, // cut this frame out of the sheet
+    frame * SPRITE_W, // taking the column (movement) from the npg
+    (sonji.outfit * 4 + ROW[sonji.facing]) * SPRITE_H, // taking the row (outfit/direction) from the npg
+    SPRITE_W, SPRITE_H, // cut this frame out of the sheet
     sx + (TILE - SPRITE_W) / 2, // centred on her tile
     sy + TILE - SPRITE_H, // feet on the bottom of her tile
     SPRITE_W, SPRITE_H
@@ -613,6 +672,22 @@ function draw() {
   if (fx.hasEffect(sonji, "stoned")) {
     ctx.fillStyle = "rgba(255, 255, 255, 0.33)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // when happiness goes to 0
+  if (sonji.happiness <= 0) {
+    // grey, gloomy tint over the world
+    ctx.fillStyle = "rgba(60, 60, 75, 0.35)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // a little rain cloud floating above her head
+    const bob = Math.sin(performance.now() / 400) * 2; // gentle up-and-down
+    const headTop = sy + TILE - SPRITE_H; // the top of her sprite
+    ctx.font = "20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText("🌧️", sx + TILE / 2, headTop - 2 + bob);
+    ctx.textAlign = "left"; 
   }
 
   // bars
@@ -742,6 +817,10 @@ function draw() {
     ctx.textBaseline = "middle";
     ctx.fillText("🚗", carX, canvas.height / 2);
   }
+  if (changingClothes) {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
 
   // club lights for falegnameria
   const inClub = rememberedZone?.fx === "club"; /* your condition: is she in the club? */
@@ -756,6 +835,10 @@ function draw() {
     ctx.fillStyle = `hsla(${hue}, 100%, 50%, ${alpha})`;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
+
+  // minigame
+  if (minigame){ minig.drawCatch(minigame, ctx, canvas); }
+
 }
 
 let last = performance.now();

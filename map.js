@@ -65,7 +65,7 @@ export function setMap(name) {
   currentMap = name;
   zones = m.zones;
 }
-setMap("city"); // start in the city
+setMap("house"); // start in the city
 
 // which object covers this tile?
 export function objectAt(x, y) {
@@ -101,10 +101,76 @@ export const TILES = {
   13: { name: "floorFal", walkable: true },
   14: { name: "wallFal", walkable: false },
   15: { name: "wallFalPaints", walkable: false },
+  16: { name: "treeDown", walkable: false },
+  17: { name: "treeUp", walkable: false },
+  18: { name: "bush", walkable: false },
+  19: { name: "streetL", walkable: true },
+  20: { name: "streetR", walkable: true },
+  21: { name: "streetD", walkable: true },
+  22: { name: "streetU", walkable: true },
+  23: { name: "streetInt1", walkable: true },
+  24: { name: "streetInt2", walkable: true },
+  25: { name: "streetInt3", walkable: true },
+  26: { name: "streetInt4", walkable: true },
+  27: { name: "walk1", walkable: true },
+  28: { name: "walk2", walkable: true },
+  29: { name: "walk3", walkable: true },
+  30: { name: "walk4", walkable: true },
+  31: { name: "walk5", walkable: true },
+  32: { name: "walk6", walkable: true },
+  33: { name: "walk7", walkable: true },
+  34: { name: "walk8", walkable: true },
+  35: { name: "seafront1", walkable: false },
+  36: { name: "seafront2", walkable: false },
+  37: { name: "chiriNo", walkable: false },
+  38: { name: "chiri1", walkable: true },
+  39: { name: "chiri2", walkable: true },
+  40: { name: "chiri3", walkable: true },
+  41: { name: "chiri4", walkable: true },
+  42: { name: "chiri5", walkable: true },
+  43: { name: "chiri6", walkable: true },
+  44: { name: "chiri7", walkable: true },
+  45: { name: "chiri8", walkable: true },
+  46: { name: "chiri9", walkable: true },
+  48: { name: "petr3", walkable: false },
+  49: { name: "petr4", walkable: false },
+  50: { name: "petr5", walkable: false },
+  51: { name: "petr6", walkable: false },
+  52: { name: "petr7", walkable: false },
+  53: { name: "petr8", walkable: false },
+  54: { name: "petr9", walkable: false },
+  55: { name: "petr10", walkable: false },
+  56: { name: "petr11", walkable: false },
+  57: { name: "petr11", walkable: false },
+  58: { name: "petr11", walkable: false },
+  59: { name: "focac1", walkable: false },
+  60: { name: "focac2", walkable: false },
+  61: { name: "focac3", walkable: false },
+  62: { name: "bar1", walkable: false },
+  63: { name: "bar2", walkable: false },
+  64: { name: "bar3", walkable: false },
+  65: { name: "gym1", walkable: false },
+  66: { name: "gym2", walkable: false },
+  67: { name: "cinema1", walkable: false },
+  68: { name: "cinema2", walkable: false },
+  69: { name: "cinema3", walkable: false },
+  70: { name: "OK1", walkable: false },
+  71: { name: "OK2", walkable: false },
+  72: { name: "OK3", walkable: false },
+  73: { name: "ianus1", walkable: false },
+  74: { name: "ianus2", walkable: false },
+  75: { name: "ianus3", walkable: false },
+  76: { name: "home1", walkable: false },
+  77: { name: "home2", walkable: false },
+  78: { name: "home3", walkable: false },
+  79: { name: "thrift1", walkable: false },
+  80: { name: "thrift2", walkable: false },
+  81: { name: "thrift3", walkable: false },
 };
 
 export const TILE = MAPS.city.tile;
 
 export const tileset = new Image();
-tileset.src = "./tiles.png";
+const V = 2; // browsing the latest .png version, not taking the cached one
+tileset.src = `./tiles.png?v=${V}`;
 await tileset.decode();   // wait until the image is loaded
