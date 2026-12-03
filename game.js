@@ -1,15 +1,15 @@
 import { input } from "./input.js";
-import * as world from "./map.js";
+import * as world from "./map/map.js";
 import * as utils from "./utils.js";
-import { DIALOGS } from "./dialogs.js";
+import { DIALOGS } from "./interactions/dialogs.js";
 import { ITEMS, useItem } from "./items.js";
 import * as fx from "./effects.js";
 import * as save from "./save.js";
-import { playMusic, stopMusic, nowPlaying } from "./music.js";
-import { PHOTOS } from "./photos.js";
-import { MOVIES } from "./cinema.js";
-import { SHOWS } from "./theater.js";
-import * as minig from "./minigame.js";
+import { playMusic, stopMusic, nowPlaying } from "./interactions/music.js";
+import { PHOTOS } from "./interactions/photos.js";
+import { MOVIES } from "./interactions/cinema.js";
+import { SHOWS } from "./interactions/theater.js";
+import * as minig from "./interactions/minigame.js";
 
 const canvas = document.getElementById("screen");
 const ctx = canvas.getContext("2d");
@@ -48,11 +48,11 @@ world.setMap(sonji.map);
 const V = 2; // browsing the latest .png version, not taking the cached one
 
 const sonjiImg = new Image(); // loading the sprite of sonji
-sonjiImg.src = `./sonjiSprit.png?v=${V}`;
+sonjiImg.src = `./graphics/sonjiSprit.png?v=${V}`;
 await sonjiImg.decode();
 
 const npcsImg = new Image(); // loading the sprite of npcs
-npcsImg.src = `./npcs.png?v=${V}`;
+npcsImg.src = `./graphics/npcs.png?v=${V}`;
 await npcsImg.decode();
 
 const SPRITE_W = 32; // the size of ONE frame, as drawn in Piskel

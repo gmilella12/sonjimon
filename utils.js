@@ -1,4 +1,4 @@
-import { worldMap, MAP_H, MAP_W, TILES, objectAt} from "./map.js";
+import { worldMap, MAP_H, MAP_W, TILES, objectAt} from "./map/map.js";
 
 export function clamp(value, min = 0, max = 100) {
   return Math.max(min, Math.min(max, value));
