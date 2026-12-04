@@ -56,6 +56,13 @@ export const ITEMS = {
     type: "gadget",
     text: "Speriamo risponda..."
   },
+  cocaine: { 
+    name: "Cocaine", 
+    type: "cocaine", 
+    stats: {happiness: -10, energy: 5, socialBattery: 10, satiety: -10}, 
+    effect: "cocaine",
+    text: "Mo sort d pippotton!",
+  },
 };
 
 export function useItem(s, itemId) {

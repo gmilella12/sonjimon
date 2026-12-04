@@ -319,10 +319,11 @@ function update(dt) {
       // adding effect of being stoned
       // she moves slower
       const stonedFactor = fx.hasEffect(sonji, "stoned") ? 0.5 : 1;
+      const cocaineFactor = fx.hasEffect(sonji, "cocaine") ? 1.5 : 1;
       const hungryFactor = sonji.satiety <= 0 ? 0.7 : 1; // she moves slower when she is hungry
       const happyFactor = sonji.happiness <= 0 ? 0.7 : 1; // she moves slower when she is unhappy
 
-      progress += dt / stepDuration * (0.60 + 0.40 * sonji.energy / 100) * stonedFactor * hungryFactor * happyFactor;
+      progress += dt / stepDuration * (0.60 + 0.40 * sonji.energy / 100) * stonedFactor * hungryFactor * happyFactor * cocaineFactor;
       if (progress >= 1){
         sonji.tileX = targetX;
         sonji.tileY = targetY;
@@ -397,8 +398,12 @@ function update(dt) {
               if (object?.kind === "npc") sonji.socialBattery = utils.clamp( sonji.socialBattery - 5);
             }
             else{
-              if (entry.music) playMusic(entry.music, false);
-              openDialog(entry.text, entry.choices ?? []); 
+              // openDialog first (it creates the new dialog), then attach music to it
+              openDialog(entry.text, entry.choices ?? []);
+              if (entry.music) {
+                playMusic(entry.music, false);
+                dialog.music = entry.music; // remember: this conversation started this music
+              }
               if (object?.kind === "npc") sonji.socialBattery = utils.clamp( sonji.socialBattery - 10);
             };
           }
@@ -409,14 +414,17 @@ function update(dt) {
         if (dialog.choosing) {
           const choice = dialog.choices[dialog.selected];
           const before = dialog; // remember the dialog which is open now
+          const ownMusic = dialog.music;
       
           if (choice.action) ACTIONS[choice.action](sonji, choice); // check if there is an action and run one
+          
           if (dialog === before){ // running only if the action did not open a new dialog
             if (choice.reply) {
               openDialog(choice.reply); // show the reply, with no further choices
+              dialog.music = ownMusic; // the reply belongs to the same conversation
             } else{
               closeDialog();
-              if ( rememberedZone === null && nowPlaying() !== "voiceMessages") stopMusic();
+              if ( ownMusic && nowPlaying() === ownMusic ) stopMusic();
             }
           }
         }
@@ -428,8 +436,9 @@ function update(dt) {
               dialog.page--; // go back one page, so the question stays visible
             }
             else{ 
+              const ownMusic = dialog.music;
               closeDialog(); 
-              if ( rememberedZone === null && nowPlaying() !== "voiceMessages") stopMusic(); 
+              if (ownMusic && nowPlaying() === ownMusic) stopMusic(); 
             } // no choices: close as before
             }
         }

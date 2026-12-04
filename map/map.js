@@ -132,6 +132,7 @@ export const TILES = {
   44: { name: "chiri7", walkable: true },
   45: { name: "chiri8", walkable: true },
   46: { name: "chiri9", walkable: true },
+  47: { name: "chiri10", walkable: true },
   48: { name: "petr3", walkable: false },
   49: { name: "petr4", walkable: false },
   50: { name: "petr5", walkable: false },
@@ -166,6 +167,9 @@ export const TILES = {
   79: { name: "thrift1", walkable: false },
   80: { name: "thrift2", walkable: false },
   81: { name: "thrift3", walkable: false },
+  82: { name: "thrift4", walkable: false },
+  83: { name: "devilangel1", walkable: false },
+  84: { name: "devilangel2", walkable: false },
 };
 
 export const TILE = MAPS.city.tile;

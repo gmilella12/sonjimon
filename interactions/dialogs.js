@@ -201,12 +201,20 @@ export const DIALOGS = {
             { label: "Niente.", action: null, reply: "Ripassa quando vuoi."},
         ],
     },
-    cicci: {
-        text: "Hai lasciato il tuo telefono da me! Ti stavo cercando da ore! Mocca a te!",
+    valonia: {
+        text: "Valonia: Hai lasciato il tuo telefono da me! Ti stavo cercando da ore! Mocca a te!",
         choices: [
-            { label: "Oh mio dio! Scusamii!", action: "give", item: "phone", reply: "Come devo fare con te?!" },
+            { label: "Oh mio dio! Scusamii!", action: "give", item: "phone", reply: "Come devo fare con te?! (Telefono -> Zaino)" },
         ],
         ifHas: "phone",
         ifHasText: "Ma lo sai usare almeno...?",
     },
+    svitol: {
+        text: "Mimmo: Stogh nu muess incriccatt...g vol nu muess d svitol. Ue nu picc?",
+        choices: [
+            { label: "Si, dai fammi provare.", action: "use", item: "cocaine", reply: "Awand, pppisc." },
+            { label: "Non faccio uso di quella robaccia.", action: null, reply: "Vabbe, pero statt tranquill la zi." }
+        ],
+    },
+    devilangel: { text: "Minchia, il Devil Angel... Non ci penso proprio ad entrare..." },
 };
